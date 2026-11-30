@@ -1,0 +1,95 @@
+{
+  "name": "eve",
+  "version": "1.0.0",
+  "description": "EVE Personal AI Assistant - Voice, iCloud CalDAV, Study & Automation",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "mobile": "node -e \"require('./src/services/mobileServer').start(3333)\"",
+    "fetch-bin": "node scripts/fetch-cloudflared.js",
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:mac": "electron-builder --mac dmg",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "electron",
+    "ai-assistant",
+    "voice",
+    "icloud",
+    "productivity"
+  ],
+  "author": "EVE Contributors",
+  "license": "MIT",
+  "homepage": "https://tryynexus.github.io/Eve-PA/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TryyNexus/Eve-PA.git"
+  },
+  "type": "commonjs",
+  "build": {
+    "appId": "com.eve.assistant",
+    "productName": "EVE",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "scripts/**/*",
+      "bin/cloudflared.exe",
+      "package.json",
+      "!src/data/**"
+    ],
+    "asarUnpack": [
+      "scripts/**",
+      "bin/cloudflared.exe"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "src/mobile/icon.png",
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "src/mobile/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "EVE Assistant"
+    }
+  },
+  "devDependencies": {
+    "electron": "^44.5.1",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@capacitor/cli": "^8.5.3",
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.5.3",
+    "@capacitor/status-bar": "^8.0.4",
+    "@google/genai": "^2.27.0",
+    "dotenv": "^18.0.5",
+    "googleapis": "^183.0.0",
+    "imapflow": "^2.2.1",
+    "localtunnel": "^2.0.2",
+    "mailparser": "^3.9.33",
+    "msedge-tts": "^2.0.9",
+    "node-ical": "^0.27.3",
+    "qrcode": "^1.5.4"
+  }
+}

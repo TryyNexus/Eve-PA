@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVE - Assistente Personale AI</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Window Drag Bar -->
+  <div class="titlebar">
+    <div class="brand">
+      <span class="brand-orb"></span>
+      <span class="brand-name">EVE</span>
+      <span class="brand-tag">Assistente personale</span>
+    </div>
+    <div class="window-controls">
+      <button class="win-btn" id="btnMinimize" title="Riduci a icona" aria-label="Riduci a icona"><span data-icon="minus"></span></button>
+      <button class="win-btn" id="btnMaximize" title="Ingrandisci" aria-label="Ingrandisci"><span data-icon="square"></span></button>
+      <button class="win-btn close" id="btnClose" title="Chiudi" aria-label="Chiudi"><span data-icon="close"></span></button>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Top AI Hero Bar -->
+    <header class="eve-hero">
+      <div class="hero-brand-block">
+        <div class="orb-container">
+          <canvas id="visualizerCanvas" width="56" height="56"></canvas>
+          <div class="pulse-ring"></div>
+        </div>
+      </div>
+      
+      <div class="eve-status-block">
+        <div class="eve-header-top">
+          <span class="status-indicator active" id="statusIndicator"></span>
+          <span class="status-text" id="statusText">EVE è pronta</span>
+          <span class="date-chip" id="currentDateDisplay">Caricamento...</span>
+        </div>
+        <h1 class="greeting-text" id="greetingHeader">Buongiorno!</h1>
+        <p class="sub-greeting" id="subGreeting">Analisi completata di calendario iCloud, posta e impegni del giorno.</p>
+      </div>
+
+      <div class="hero-actions">
+        <button class="action-btn primary" id="btnPlayVoice" title="Ascolta il briefing vocale">
+          <span class="btn-icon" data-icon="volume"></span>
+          <span id="btnPlayVoiceText">Ascolta EVE</span>
+        </button>
+        <button class="action-btn secondary" id="btnToggleWidget" title="Mostra o nascondi il widget desktop flottante">
+          <span class="btn-icon" data-icon="widget"></span>
+          <span>Widget</span>
+        </button>
+        <button class="action-btn secondary" id="btnRefresh" title="Aggiorna tutti i dati">
+          <span class="btn-icon" data-icon="refresh"></span>
+          <span>Aggiorna</span>
+        </button>
+        <button class="action-btn icon-only" id="btnOpenSettings" title="Impostazioni" aria-label="Impostazioni">
+          <span class="btn-icon" data-icon="settings"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="main-grid">
+      <!-- Left Column: Written Briefing & Smart Timeline -->
+      <section class="grid-left">
+        <!-- Spoken Text / Written Trace & Chat History Card -->
+        <div class="card briefing-card" id="cardBriefing">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="card-icon ci-cyan" data-icon="waveform"></span>
+              <h2>Riepilogo vocale</h2>
+            </div>
+            <div class="card-header-actions">
+              <span class="badge-count" id="chatHistoryCountBadge" style="display: none;">0</span>
+              <button class="text-btn" id="btnClearChatHistory" title="Svuota la cronologia della conversazione" style="display: none;">Cancella</button>
+              <button class="text-btn" id="btnCopySpeech" title="Copia riepilogo e cronologia">Copia testo</button>
+              <button class="card-collapse-btn" title="Comprimi o espandi sezione" aria-label="Comprimi o espandi"><span class="btn-icon" data-icon="chevronUp"></span></button>
+            </div>
+          </div>
+          <div class="chat-history-container" id="chatHistoryContainer">
+            <!-- Initial Daily Briefing / Welcome from Eve -->
+            <div class="chat-history-item briefing-entry" id="briefingHistoryItem">
+              <div class="chat-item-header">
+                <span class="chat-item-sender eve-sender"><span class="chat-dot"></span> Eve • Briefing iniziale</span>
+                <span class="chat-item-time" id="briefingTime">Oggi</span>
+              </div>
+              <div class="chat-item-bubble eve-bubble">
+                <p id="speechTextDisplay">Sto raccogliendo i tuoi impegni e organizzando la scaletta della giornata...</p>
+                <div class="written-summary-box" id="writtenSummaryBox"></div>
+              </div>
+            </div>
+
+            <!-- Dynamic Conversation History: User questions & Eve answers -->
+            <div class="chat-history-messages" id="chatHistoryMessages"></div>
+          </div>
+        </div>
+
+        <!-- Daily Time-Blocking Schedule Card -->
+        <div class="card schedule-card" id="cardSchedule">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="card-icon ci-violet" data-icon="clock"></span>
+              <h2>Programma della giornata</h2>
+            </div>
+            <div class="card-header-actions">
+              <span class="badge-count" id="scheduleCountBadge">0</span>
+              <button class="small-add-btn" id="btnRegenerateSchedule" title="Ricalcola la scaletta attorno agli impegni iCloud"><span class="btn-icon" data-icon="refresh"></span>Ricalcola</button>
+              <button class="small-add-btn primary-add-btn" id="btnAddScheduleItem" title="Aggiungi attività manuale al programma"><span class="btn-icon" data-icon="plus"></span>Attività</button>
+              <button class="card-collapse-btn" title="Comprimi o espandi sezione" aria-label="Comprimi o espandi"><span class="btn-icon" data-icon="chevronUp"></span></button>
+            </div>
+          </div>
+          <p class="card-desc">Attività e studio della giornata, modificabili a mano o chiedendo a EVE.</p>
+          <div class="schedule-timeline" id="scheduleTimeline">
+            <!-- Timeline items injected here -->
+          </div>
+        </div>
+
+        <!-- Notifiche & Promemoria a Schermo Card -->
+        <div class="card reminders-card" id="cardReminders">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="card-icon ci-gold" data-icon="bell"></span>
+              <h2>Notifiche e Promemoria</h2>
+            </div>
+            <div class="card-header-actions">
+              <span class="badge-count" id="remindersCountBadge">0</span>
+              <button class="small-add-btn" id="btnTestReminder" title="Fai una prova immediata di notifica"><span class="btn-icon" data-icon="zap"></span>Prova</button>
+              <button class="small-add-btn primary-add-btn" id="btnAddReminder" title="Aggiungi una nuova notifica a schermo"><span class="btn-icon" data-icon="plus"></span>Nuova</button>
+              <button class="card-collapse-btn" title="Comprimi o espandi sezione" aria-label="Comprimi o espandi"><span class="btn-icon" data-icon="chevronUp"></span></button>
+            </div>
+          </div>
+          <p class="card-desc">Avvisi visivi e vocali a schermo (sincronizzati con l'iPhone).</p>
+          <div class="reminders-list" id="remindersList">
+            <!-- Reminders injected here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: iCloud, Payments, Gmail -->
+      <section class="grid-right">
+        <!-- iCloud Calendar Card -->
+        <div class="card calendar-card" id="cardCalendar">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="card-icon ci-indigo" data-icon="calendar"></span>
+              <h2>Calendario iCloud</h2>
+            </div>
+            <div class="card-header-actions">
+              <span class="badge-count" id="calendarCountBadge">0</span>
+              <button class="card-collapse-btn" title="Comprimi o espandi sezione" aria-label="Comprimi o espandi"><span class="btn-icon" data-icon="chevronUp"></span></button>
+            </div>
+          </div>
+          <div class="calendar-list" id="calendarList">
+            <!-- Calendar items injected here -->
+          </div>
+        </div>
+
+        <!-- Studio & Documenti Drive Sync Card -->
+        <div class="card study-card" id="studyCard">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="card-icon ci-cyan" data-icon="book"></span>
+              <h2 id="studyCardHeading">Studio & Documenti</h2>
+            </div>
+            <div class="card-header-actions">
+              <span class="status-pill" id="studyStatusBadge">Inattivo</span>
+              <button class="card-collapse-btn" title="Comprimi o espandi sezione" aria-label="Comprimi o espandi"><span class="btn-icon" data-icon="chevronUp"></span></button>
+            </div>
+          </div>
+
+          <!-- Chronometer and Progress Box -->
+          <div class="study-timer-box">
+            <div class="timer-display-row">
+              <div class="timer-col">
+                <span class="timer-label">Sessione in corso</span>
+                <span class="timer-digits" id="liveSessionTimer">00:00:00</span>
+              </div>
+              <div class="timer-col right">
+                <span class="timer-label">Tempo oggi</span>
+                <span class="timer-total" id="todayTotalStudy">0m / 3h</span>
+              </div>
+            </div>
+            <div class="study-progress-bar-bg">
+              <div class="study-progress-bar-fill" id="studyProgressFill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="study-doc-info" style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <div class="study-doc-name" style="flex: 1; min-width: 0;">
+              <span class="doc-icon" data-icon="file"></span>
+              <div class="doc-details" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                <span class="doc-title" id="studyDocTitle" title="Clicca per aprire il documento">Nessun documento selezionato</span>
+                <span class="doc-sub" id="studySyncStatus">Caricamento stato sincronizzazione...</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center; flex-shrink: 0;">
+              <button class="small-add-btn" id="btnBrowseDoc" type="button" title="Sfoglia i documenti sul PC e seleziona il file Word" style="padding: 6px 10px; font-size: 11.5px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;">
+                <span class="btn-icon" data-icon="folder"></span> Sfoglia
+              </button>
+              <button class="small-add-btn" id="btnOpenLastDoc" type="button" title="Apri rapidamente l'ultimo documento Word modificato" style="padding: 6px 10px; font-size: 11.5px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px; background: rgba(0, 240, 255, 0.08); border-color: rgba(0, 240, 255, 0.25);">
+                <span class="btn-icon" data-icon="clock"></span> Ultimo
+              </button>
+            </div>
+          </div>
+
+          <div class="study-actions-row">
+            <button class="study-action-btn primary" id="btnToggleStudySession" title="Avvia o ferma la sessione di studio e il timer">
+              <span class="btn-icon" id="studyBtnIcon" data-icon="play"></span> <span id="studyBtnText">Avvia Studio</span>
+            </button>
+            <button class="study-action-btn" id="btnTriggerReview" title="Esegui controllo ortografico, grassetti e sincronizzazione Google Drive">
+              <span class="btn-icon" id="reviewBtnIcon" data-icon="search"></span> <span id="reviewBtnText">Controlla</span>
+            </button>
+            <button class="study-action-btn secondary" id="btnOpenGoogleDoc" title="Apri il documento su Google Drive">
+              <span class="btn-icon" data-icon="cloud"></span> <span>Drive</span>
+            </button>
+            <button class="study-action-btn secondary" id="btnOpenWordDoc" title="Apri il documento in Word">
+              <span class="btn-icon" data-icon="pen"></span> <span>Word</span>
+            </button>
+            <button class="study-action-btn secondary" id="btnTestGuido" title="Mostra o richiama il pinguino Guido sullo schermo">
+              <span class="btn-icon" data-icon="bird"></span> <span>Guido</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Rate & Pagamenti (Klarna, Scalapay, PayPal) Card -->
+        <div class="card payments-card" id="cardPayments">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="card-icon ci-amber" data-icon="card"></span>
+              <h2>Rate e scadenze</h2>
+            </div>
+            <div class="card-header-actions">
+              <button class="small-add-btn" id="btnAddInstallment" title="Aggiungi una nuova rata"><span class="btn-icon" data-icon="plus"></span>Rata</button>
+              <button class="card-collapse-btn" title="Comprimi o espandi sezione" aria-label="Comprimi o espandi"><span class="btn-icon" data-icon="chevronUp"></span></button>
+            </div>
+          </div>
+          <div class="portals-bar">
+            <span class="portals-label">Portali:</span>
+            <button class="portal-chip portal-klarna" onclick="window.eveAPI.windowAction('open-url-https://app.klarna.com')">Klarna</button>
+            <button class="portal-chip portal-paypal" onclick="window.eveAPI.windowAction('open-url-https://www.paypal.com')">PayPal</button>
+            <button class="portal-chip portal-scalapay" onclick="window.eveAPI.windowAction('open-url-https://www.scalapay.com')">Scalapay</button>
+          </div>
+          <div class="installments-list" id="installmentsList">
+            <!-- Payments injected here -->
+          </div>
+        </div>
+
+        <!-- Gmail Important Emails Card -->
+        <div class="card mail-card" id="cardMail">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="card-icon ci-emerald" data-icon="mail"></span>
+              <h2>Posta importante</h2>
+            </div>
+            <div class="card-header-actions">
+              <span class="badge-count" id="mailCountBadge">0</span>
+              <button class="card-collapse-btn" title="Comprimi o espandi sezione" aria-label="Comprimi o espandi"><span class="btn-icon" data-icon="chevronUp"></span></button>
+            </div>
+          </div>
+          <p class="card-desc">Messaggi salienti, promemoria e avvisi urgenti.</p>
+          <div class="mail-list" id="mailList">
+            <!-- Mails injected here -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Interactive Voice & Chat Bar with EVE -->
+    <footer class="eve-chat-bar">
+      <div class="chat-status-bubble" id="chatStatusBubble" style="display: none;">
+        <span class="chat-bubble-speaker">Eve:</span>
+        <span class="chat-bubble-text" id="chatBubbleText"></span>
+      </div>
+      <div class="chat-controls-row">
+        <button class="mic-btn" id="btnMic" title="Parla con EVE al microfono">
+          <span class="mic-icon btn-icon" id="micIcon" data-icon="mic"></span>
+          <span class="mic-label" id="micLabel">Parla con Eve</span>
+        </button>
+        <div class="chat-input-wrapper">
+          <input type="text" id="chatInput" placeholder="Scrivi a Eve o usa il microfono per parlare..." />
+          <button class="send-btn" id="btnSendChat" title="Invia messaggio a EVE" aria-label="Invia"><span class="btn-icon" data-icon="send"></span></button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3>Impostazioni di EVE</h3>
+        <button class="modal-close-btn" id="btnCloseSettings">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Profilo & Stile di Vita -->
+        <div class="form-row">
+          <div class="form-group half">
+            <label>Il tuo nome:</label>
+            <input type="text" id="cfgUserName" placeholder="es. Marco, Giulia...">
+          </div>
+          <div class="form-group half">
+            <label>Città (Meteo & Spostamenti):</label>
+            <input type="text" id="cfgUserCity" placeholder="es. Roma, Milano, Napoli">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label>Ruolo / Occupazione:</label>
+            <input type="text" id="cfgUserRole" placeholder="es. Studente Universitario, Sviluppatore">
+          </div>
+          <div class="form-group half">
+            <label>Nome Mascotte Tutor:</label>
+            <input type="text" id="cfgMascotName" placeholder="es. Guido">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Interessi & Bio (usato da EVE per risposte su misura):</label>
+          <textarea id="cfgUserBio" rows="2" placeholder="es. Studio Giurisprudenza, vado in palestra alle 18, gioco a D&D il sabato..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label>Buffer spostamenti (minuti):</label>
+            <input type="number" id="cfgTravelBuffer" min="0" max="120" step="5" value="20">
+          </div>
+          <div class="form-group half">
+            <label>Parole chiave Email prioritarie:</label>
+            <input type="text" id="cfgEmailKeywords" placeholder="es. vinted, università, fattura">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>URL Calendari iCloud (Sola lettura, uno per riga):</label>
+          <textarea id="cfgIcloudUrls" rows="2" placeholder="webcal://pXX-caldav.icloud.com/... (es. Calendario Personale)&#10;webcal://pXX-caldav.icloud.com/... (es. Calendario Studio/Lavoro)"></textarea>
+          <small class="form-help">Da Apple Calendar o icloud.com: clicca sull'icona di condivisione accanto a ciascun calendario.</small>
+        </div>
+
+        <!-- iCloud CalDAV 2-Vie -->
+        <div class="form-subgroup">
+          <div class="form-checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="cfgCaldavEnabled">
+              <strong>Sincronizzazione iCloud CalDAV 2-Vie (Aggiungi/Elimina eventi da EVE)</strong>
+            </label>
+          </div>
+          <div id="caldavConfigFields" style="display: none; flex-direction: column; gap: 10px; margin-top: 8px;">
+            <div class="form-row">
+              <div class="form-group half">
+                <label>Email Apple ID:</label>
+                <input type="text" id="cfgCaldavEmail" placeholder="nome@icloud.com">
+              </div>
+              <div class="form-group half">
+                <label>Password specifica per l'app:</label>
+                <input type="password" id="cfgCaldavPassword" placeholder="xxxx-xxxx-xxxx-xxxx">
+              </div>
+            </div>
+            <small class="form-help">
+              Genera una password dedicata per EVE su
+              <span class="portal-chip portal-paypal" style="cursor:pointer;" onclick="window.eveAPI.openExternalUrl('https://account.apple.com')">account.apple.com</span>
+              &rarr; Accesso e sicurezza &rarr; Password specifiche per le app.
+            </small>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <button class="action-btn secondary" id="btnDiscoverCalendars" type="button" style="padding: 7px 14px; font-size: 12px;">Rileva i miei Calendari</button>
+              <span id="caldavDiscoverStatus" style="font-size: 12px;"></span>
+            </div>
+            <div id="caldavCalendarsList" style="font-size: 11.5px; color: var(--text-muted); line-height: 1.5;"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Google Gemini API Key (Cervello AI avanzato):</label>
+          <input type="password" id="cfgGeminiKey" placeholder="Incolla la tua chiave API di Google Gemini">
+          <small class="form-help">
+            Opzionale (altrimenti usa il motore locale).
+            <span class="portal-chip portal-paypal" style="cursor:pointer;" onclick="window.eveAPI.openExternalUrl('https://aistudio.google.com/app/apikey')">Ottieni chiave gratis su Google AI Studio ↗</span>
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label>Motore Vocale di EVE:</label>
+          <select id="cfgVoiceEngine">
+            <option value="edge">Microsoft Edge Neurale (Gratuita - Isabella / Elsa)</option>
+            <option value="elevenlabs">ElevenLabs (Qualità Doppiatrice Umana / Cinema / Videogiochi)</option>
+            <option value="gemini">Google Gemini AI Voice (Voci espressive ufficiali Gemini)</option>
+          </select>
+          <small class="form-help">Scegli la tecnologia per la voce di EVE: da quella gratuita a quella cinematografica.</small>
+        </div>
+
+        <!-- ElevenLabs Voice Options -->
+        <div id="elevenLabsConfigBox" class="form-subgroup" style="display: none;">
+          <div class="form-group">
+            <label>ElevenLabs API Key:</label>
+            <input type="password" id="cfgElevenLabsKey" placeholder="Incolla la tua chiave API ElevenLabs">
+            <small class="form-help">Disponibile gratuitamente su elevenlabs.io (10.000 caratteri al mese).</small>
+          </div>
+          <div class="form-group">
+            <label>Voce Doppiatrice ElevenLabs:</label>
+            <select id="cfgElevenLabsVoiceSelect">
+              <option value="21m00Tcm4TlvDq8ikWAM">Rachel (Stile "Samantha" di Her - Calda, naturale e umana)</option>
+              <option value="EXAVITQu4vr4xnSDxMaL">Sarah (Doppiatrice espressiva e accogliente)</option>
+              <option value="cgSgspJ2msm6clMCkdW9">Jessica (Giovane, brillante e dinamica)</option>
+              <option value="FGY2WhTYpPnrIDTdsKH5">Laura (Tono avvincente stile Videogiochi)</option>
+              <option value="custom">Altro Voice ID personalizzato...</option>
+            </select>
+          </div>
+          <div class="form-group" id="customVoiceIdGroup" style="display: none;">
+            <label>Voice ID personalizzato:</label>
+            <input type="text" id="cfgElevenLabsCustomId" placeholder="Incolla il Voice ID di qualsiasi doppiatrice clonato">
+          </div>
+        </div>
+
+        <!-- Gemini Voice Options -->
+        <div id="geminiVoiceConfigBox" class="form-subgroup" style="display: none;">
+          <div class="form-group">
+            <label>Voce Ufficiale Google Gemini:</label>
+            <select id="cfgGeminiVoiceSelect">
+              <option value="Aoede">Aoede (Aerea, morbida ed espressiva)</option>
+              <option value="Leda">Leda (Giovane e brillante)</option>
+              <option value="Sulafat">Sulafat (Dolce, pacata e premurosa)</option>
+              <option value="Kore">Kore (Sicura e carismatica)</option>
+            </select>
+            <small class="form-help">Utilizza la Google Gemini API Key impostata sopra.</small>
+          </div>
+        </div>
+
+        <!-- Edge Voice Options -->
+        <div id="edgeVoiceConfigBox" class="form-subgroup">
+          <div class="form-group">
+            <label>Voce Neurale Gratuita:</label>
+            <select id="cfgVoiceSelect">
+              <option value="it-IT-IsabellaNeural">Microsoft Isabella (Femminile - Molto più dolce, morbida e umana)</option>
+              <option value="it-IT-ElsaNeural">Microsoft Elsa (Femminile - Chiara e precisa)</option>
+              <option value="it-IT-DiegoNeural">Microsoft Diego (Maschile - Calmo)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label>Ore target Studio:</label>
+            <input type="number" id="cfgStudyHours" min="0" max="12" step="0.5" value="3">
+          </div>
+          <div class="form-group half">
+            <label>Ore target Lettura (Libri/Fumetti):</label>
+            <input type="number" id="cfgReadingHours" min="0" max="8" step="0.5" value="1.5">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Ore target Gaming / Svago:</label>
+          <input type="number" id="cfgGamingHours" min="0" max="8" step="0.5" value="2">
+        </div>
+
+        <!-- Collegamento Gmail -->
+        <div class="form-subgroup">
+          <div class="form-checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="cfgGmailEnabled">
+              <strong>Collega il tuo account reale Gmail</strong>
+            </label>
+          </div>
+          <div id="gmailConfigFields" style="display: none; flex-direction: column; gap: 10px;">
+            <div class="form-group">
+              <label>Il tuo indirizzo Gmail:</label>
+              <input type="text" id="cfgGmailEmail" placeholder="es. tuoaccount@gmail.com">
+            </div>
+            <div class="form-group">
+              <label>Password per le app di Google (16 caratteri):</label>
+              <input type="password" id="cfgGmailAppPassword" placeholder="es. abcd efgh ijkl mnop">
+              <small class="form-help">
+                Crea una password sicura per EVE in 1 minuto: vai su 
+                <span class="portal-chip portal-paypal" style="cursor:pointer;" onclick="window.eveAPI.windowAction('open-url-https://myaccount.google.com/apppasswords')">myaccount.google.com/apppasswords</span>
+                -&gt; nome "EVE" -&gt; copia la password di 16 caratteri qui.
+              </small>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <button class="action-btn secondary" id="btnTestGmail" type="button" style="padding: 7px 14px; font-size: 12px;">Test Connessione Gmail</button>
+              <span id="gmailTestResult" style="font-size: 12px;"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selezione Microfono per Comandi Vocali -->
+        <div class="form-subgroup">
+          <div class="form-group">
+            <label>Microfono di Input</label>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <select id="cfgMicrophoneSelect" style="flex: 1;">
+                <option value="default">Microfono predefinito di Windows</option>
+              </select>
+              <button class="small-add-btn" id="btnRefreshMics" type="button" title="Rileva di nuovo i microfoni" style="padding: 6px 12px; font-size: 12px; display:inline-flex; align-items:center; gap:6px;"><span class="btn-icon" data-icon="refresh"></span> Rileva</button>
+            </div>
+            <small class="form-help">Seleziona quale microfono utilizzerà EVE per il comando vocale ("Hey Eve" / "Sveglia Eve") e per dettare le tue richieste.</small>
+          </div>
+        </div>
+
+        <div class="form-checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="cfgWakeWordEnabled" checked>
+            <span>Ascolto continuo a mani libere ("Hey Eve" / "Sveglia Eve")</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="cfgAutoSpeak">
+            <span>Riproduci automaticamente la voce all'avvio</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="cfgStartup">
+            <span>Avvia EVE automaticamente all'accensione di Windows</span>
+          </label>
+        </div>
+
+        <!-- Collegamento iPhone / Smartphone (Discreto) -->
+        <div class="form-subgroup" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: rgba(0, 240, 255, 0.03); border: 1px solid rgba(0, 240, 255, 0.12); border-radius: 12px; margin-top: 14px;">
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px;">
+              <span class="btn-icon" data-icon="phone"></span>
+              <span>EVE su Smartphone / iPhone</span>
+            </div>
+            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
+              Collega il tuo cellulare per accedere alla web app di EVE
+            </div>
+          </div>
+          <button type="button" class="action-btn secondary" id="btnOpenMobileModal" style="padding: 6px 14px; font-size: 12px; border-color: rgba(0, 240, 255, 0.35); color: var(--accent-cyan);">
+            Mostra QR Code <span class="btn-icon" data-icon="arrowUpRight"></span>
+          </button>
+        </div>
+
+        <!-- Backup & Ripristino Configurazione -->
+        <div class="form-subgroup" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: #fff;">Backup Configurazione Locale</div>
+            <div id="backupStatusMsg" style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Esporta o importa impostazioni e profilo in formato JSON.</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="action-btn secondary" id="btnExportConfig" style="padding: 6px 12px; font-size: 12px;">Esporta Backup</button>
+            <button type="button" class="action-btn secondary" id="btnImportConfig" style="padding: 6px 12px; font-size: 12px;">Importa Backup</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="action-btn secondary" id="btnCancelSettings">Annulla</button>
+        <button class="action-btn primary" id="btnSaveSettings">Salva Configurazione</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Installment Modal -->
+  <div class="modal-overlay" id="installmentModal">
+    <div class="modal-window small">
+      <div class="modal-header">
+        <h3 id="installmentModalTitle">Aggiungi Scadenza Rata</h3>
+        <button class="modal-close-btn" id="btnCloseInstallment">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Servizio di pagamento:</label>
+          <select id="newInstProvider">
+            <option value="Klarna">Klarna</option>
+            <option value="Scalapay">Scalapay</option>
+            <option value="PayPal">PayPal</option>
+            <option value="Altro">Altro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Descrizione o Prodotto:</label>
+          <input type="text" id="newInstDesc" placeholder="es. Acquisto Amazon, Scarpe, ecc.">
+        </div>
+        <div class="form-row">
+          <div class="form-group half">
+            <label>Importo singola rata:</label>
+            <input type="text" id="newInstAmount" placeholder="es. 34.50 €">
+          </div>
+          <div class="form-group half">
+            <label>Piano rate:</label>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <input type="number" id="newInstCurrentNum" min="1" max="60" value="1" style="width: 65px;" title="Numero rata attuale">
+              <span style="font-size: 13px; color: var(--text-dim); font-weight: 600;">di</span>
+              <input type="number" id="newInstTotalNum" min="1" max="60" value="3" style="width: 65px;" title="Totale rate">
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label id="instDateLabel">Data prima scadenza:</label>
+          <input type="date" id="newInstDate">
+        </div>
+        <div class="form-group" id="autoGenerateGroup">
+          <label class="checkbox-label">
+            <input type="checkbox" id="newInstAutoGenerate" checked>
+            <span>Genera anche le rate successive (cadenza mensile)</span>
+          </label>
+          <small class="form-help" id="autoGenerateNotice">Se imposti la rata 1 di 3, verranno create in automatico anche la rata 2 e 3 nei mesi successivi!</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="action-btn secondary" id="btnCancelInstallment">Annulla</button>
+        <button class="action-btn primary" id="btnSaveInstallment">Salva Rata</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Connessione iPhone (Aperto dalle Impostazioni) -->
+  <div class="modal-overlay" id="mobileModal">
+    <div class="modal-window" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 style="display: flex; align-items: center; gap: 8px;">
+          <span class="btn-icon" data-icon="phone"></span>
+          <span>EVE su Smartphone / iPhone</span>
+        </h3>
+        <button class="modal-close-btn" id="btnCloseMobileModal">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align: center; padding: 20px 24px;">
+        <!-- Selettore Connessione: Wi-Fi Casa vs Remoto / Fuori Casa (4G/5G) -->
+        <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 12px;">
+          <button type="button" id="btnTabHttpsTunnel" class="action-btn primary" style="padding: 6px 14px; font-size: 12px;"><span class="btn-icon" data-icon="globe"></span> Fuori Casa (4G / Remoto)</button>
+          <button type="button" id="btnTabLocalWifi" class="action-btn secondary" style="padding: 6px 14px; font-size: 12px;"><span class="btn-icon" data-icon="wifi"></span> Wi-Fi Casa (Locale)</button>
+        </div>
+
+        <p id="mobileModalDesc" style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4;">
+          🔒 Connessione protetta Cloudflare HTTPS: usa EVE ovunque nel mondo su rete 4G/5G o altri Wi-Fi!
+        </p>
+
+        <!-- QR Code Container -->
+        <div style="background: #ffffff; padding: 12px; border-radius: 16px; display: inline-block; box-shadow: 0 0 25px rgba(212, 175, 55, 0.25); margin-bottom: 12px;">
+          <img id="mobileQrImg" src="" alt="QR Code" style="width: 170px; height: 170px; display: block; border-radius: 6px; background: #fff;">
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <span id="mobileLinkTypeLabel" style="font-size: 11px; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.8px;">Indirizzo Remoto Globale (HTTPS):</span>
+          <div style="margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <a id="mobileLinkUrl" href="#" target="_blank" style="font-size: 13px; font-weight: 700; color: #d4af37; text-decoration: none; background: rgba(212, 175, 55, 0.08); padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.25); display: inline-block; word-break: break-all;">Avvio Tunnel in corso...</a>
+            <button type="button" id="btnCopyMobileLink" class="action-btn secondary" style="padding: 6px 10px; font-size: 11px; white-space: nowrap;">📋 Copia</button>
+          </div>
+          <div id="tunnelStatusIndicator" style="margin-top: 6px; font-size: 11.5px; color: var(--text-dim); display: none;"></div>
+        </div>
+
+        <div style="text-align: left; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 10px 14px; font-size: 12px; line-height: 1.45; color: var(--text-muted);">
+          1. Inquadra il <strong>QR Code</strong> con la fotocamera dell'iPhone (oppure tocca <strong>Copia</strong> e invialo al tuo telefono).<br>
+          2. Su Safari, tocca <strong>Condividi</strong> (icona in basso) e seleziona <strong>"Aggiungi a schermata Home"</strong>.
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: center;">
+        <button class="action-btn primary" id="btnDoneMobileModal" style="padding: 8px 24px;">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Aggiungi Promemoria / Notifica a Schermo -->
+  <div class="modal-overlay" id="reminderModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3><span class="btn-icon" data-icon="bell"></span> Nuova Notifica a Schermo</h3>
+        <button class="modal-close-btn" id="btnCloseReminderModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="reminderTitleInput">Cosa deve ricordarti EVE?</label>
+          <input type="text" id="reminderTitleInput" placeholder="es. Pausa studio, Chiamare il medico, Spesa..." required />
+        </div>
+
+        <div class="form-group">
+          <label>Quando vuoi ricevere l'avviso a schermo?</label>
+          <div class="reminder-quick-chips">
+            <button type="button" class="quick-chip" data-mins="5">+5 min</button>
+            <button type="button" class="quick-chip active" data-mins="15">+15 min</button>
+            <button type="button" class="quick-chip" data-mins="30">+30 min</button>
+            <button type="button" class="quick-chip" data-mins="60">+1 ora</button>
+            <button type="button" class="quick-chip" data-mins="120">+2 ore</button>
+          </div>
+          <div class="reminder-time-choice">
+            <div class="form-row">
+              <div class="form-col">
+                <label for="reminderMinutesInput" style="font-size: 11px;">Minuti da adesso:</label>
+                <input type="number" id="reminderMinutesInput" min="1" max="1440" value="15" />
+              </div>
+              <div class="form-col">
+                <label for="reminderExactTimeInput" style="font-size: 11px;">Oppure orario preciso oggi/domani:</label>
+                <input type="datetime-local" id="reminderExactTimeInput" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reminderSpeakTextInput">Messaggio vocale (Cosa pronuncerà EVE ad alta voce):</label>
+          <input type="text" id="reminderSpeakTextInput" placeholder="es. È il momento di fare una pausa dallo studio!" />
+          <span class="form-help">Se lasciato vuoto, leggerà il testo del promemoria.</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="action-btn secondary" id="btnCancelReminderModal">Annulla</button>
+        <button class="action-btn primary" id="btnSaveReminder"><span class="btn-icon" data-icon="check"></span> Salva Notifica</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Aggiungi / Modifica Attività nel Programma della Giornata -->
+  <div class="modal-overlay" id="scheduleModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 id="scheduleModalTitle"><span class="btn-icon" data-icon="clock"></span> Attività nel Programma</h3>
+        <button class="modal-close-btn" id="btnCloseScheduleModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="scheduleItemId" value="" />
+        <div class="form-group">
+          <label for="scheduleItemTitle">Titolo dell'attività:</label>
+          <input type="text" id="scheduleItemTitle" placeholder="es. Sessione Studio, Allenamento, Pausa..." required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label for="scheduleItemTime">Fascia Oraria (es. 15:00 - 16:30):</label>
+            <input type="text" id="scheduleItemTime" placeholder="es. 15:00 - 16:30 o 18:00" required />
+          </div>
+          <div class="form-group half">
+            <label for="scheduleItemCategory">Categoria:</label>
+            <select id="scheduleItemCategory">
+              <option value="study">Studio</option>
+              <option value="reading">Lettura</option>
+              <option value="gaming">Gaming</option>
+              <option value="sport">Sport / Allenamento</option>
+              <option value="meal">Pasto (Pranzo / Cena)</option>
+              <option value="work">Lavoro</option>
+              <option value="relax">Relax</option>
+              <option value="custom">Altro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="scheduleItemDesc">Descrizione o Note (opzionale):</label>
+          <input type="text" id="scheduleItemDesc" placeholder="es. Capitolo 4, focus sugli argomenti principali..." />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="action-btn secondary" id="btnCancelScheduleModal">Annulla</button>
+        <button class="action-btn primary" id="btnSaveScheduleItem"><span class="btn-icon" data-icon="check"></span> Salva nel Programma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating On-Screen Notification Toast -->
+  <div class="desktop-notification-toast" id="desktopNotificationToast" style="display: none;">
+    <div class="notif-toast-icon">
+      <span class="pulse-ring"></span>
+      <span class="toast-bell-icon">🔔</span>
+    </div>
+    <div class="notif-toast-content">
+      <div class="notif-toast-header">
+        <span class="notif-toast-badge">NOTIFICA EVE</span>
+        <span class="notif-toast-time" id="toastReminderTime">Adesso</span>
+      </div>
+      <div class="notif-toast-title" id="toastReminderTitle">Titolo Notifica</div>
+      <div class="notif-toast-message" id="toastReminderMessage">Messaggio della notifica</div>
+    </div>
+    <button class="notif-toast-close" id="btnCloseNotificationToast" title="Chiudi notifica">&times;</button>
+  </div>
+
+  <!-- First-Run Onboarding Wizard Modal -->
+  <div class="modal-overlay" id="onboardingModal">
+    <div class="modal-window onboarding-window">
+      <div class="modal-header">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <h3 style="margin: 0;">Benvenuto in EVE • Configurazione Rapida</h3>
+          <span style="font-size: 12px; color: var(--text-muted);" id="wizStepSubtitle">Passaggio 1 di 3 — Profilo e Voce</span>
+        </div>
+        <button class="modal-close-btn" id="btnSkipOnboarding" title="Configura dopo dalle Impostazioni" style="font-size: 12px; width: auto; padding: 4px 10px;">Salta</button>
+      </div>
+      <div class="modal-body">
+        <div class="wizard-steps-bar">
+          <div class="wizard-step-dot active" data-step="1">1. Profilo</div>
+          <div class="wizard-step-dot" data-step="2">2. Intelligenza AI</div>
+          <div class="wizard-step-dot" data-step="3">3. Calendari & Obiettivi</div>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="wizard-pane active" id="wizPane1">
+          <p class="wizard-intro">Personalizza EVE con il tuo nome, la tua città (per meteo e spostamenti) e scegli la voce con cui ti parlerà.</p>
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Come ti chiami?</label>
+              <input type="text" id="wizUserName" placeholder="es. Marco, Giulia...">
+            </div>
+            <div class="form-group half">
+              <label>Città:</label>
+              <input type="text" id="wizUserCity" placeholder="es. Roma, Milano, Napoli" value="Roma">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Ruolo o Percorso di Studi (opzionale):</label>
+            <input type="text" id="wizUserRole" placeholder="es. Studente di Ingegneria, Avvocato, Designer...">
+          </div>
+          <div class="form-group">
+            <label>Motore Vocale:</label>
+            <select id="wizVoiceEngine">
+              <option value="edge">Microsoft Edge Neurale (Gratuita - Isabella / Elsa)</option>
+              <option value="gemini">Google Gemini AI Voice</option>
+              <option value="elevenlabs">ElevenLabs (Qualità Cinema)</option>
+            </select>
+          </div>
+          <div class="form-subgroup" style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px;">
+            <span style="font-size: 12px; color: var(--text-muted);">Hai già un file di backup EVE (.json)?</span>
+            <button type="button" class="action-btn secondary" id="btnImportWizardBackup" style="padding: 6px 12px; font-size: 12px;">Importa Backup</button>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="wizard-pane" id="wizPane2">
+          <p class="wizard-intro">Inserisci la tua <strong>Google Gemini API Key</strong> per abilitare conversazioni naturali, programmazione intelligente della giornata e revisione AI dei documenti Word.</p>
+          <div class="form-group">
+            <label>Google Gemini API Key:</label>
+            <input type="password" id="wizGeminiKey" placeholder="Incolla la tua chiave API Gemini (opzionale)">
+            <small class="form-help">La chiave rimane esclusivamente salvata in locale sul tuo PC.</small>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center; margin-top: 6px;">
+            <button type="button" class="action-btn secondary" id="btnOpenGeminiStudio" style="padding: 8px 14px; font-size: 12.5px;">Ottieni API Key gratis su Google AI Studio ↗</button>
+          </div>
+          <div class="form-subgroup" style="margin-top: 14px; font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+            Puoi anche saltare questo passaggio: EVE funziona comunque in modalità locale per calendario, cronometro studio, notifiche e risposte rapide.
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="wizard-pane" id="wizPane3">
+          <p class="wizard-intro">Collega opzionalmente i tuoi calendari iCloud (webcal) e imposta i tuoi obiettivi quotidiani. Potrai aggiungere Gmail e iCloud CalDAV 2-Vie in qualsiasi momento nelle Impostazioni.</p>
+          <div class="form-group">
+            <label>URL Calendari iCloud (opzionale, uno per riga):</label>
+            <textarea id="wizIcloudUrls" rows="2" placeholder="webcal://pXX-caldav.icloud.com/..."></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Ore target Studio:</label>
+              <input type="number" id="wizStudyHours" min="0" max="12" step="0.5" value="3">
+            </div>
+            <div class="form-group half">
+              <label>Ore target Lettura:</label>
+              <input type="number" id="wizReadingHours" min="0" max="8" step="0.5" value="1.5">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Ore target Gaming / Svago:</label>
+            <input type="number" id="wizGamingHours" min="0" max="8" step="0.5" value="2">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button class="action-btn secondary" id="btnWizPrev" style="visibility: hidden;">Indietro</button>
+        <div style="display: flex; gap: 8px;">
+          <button class="action-btn primary" id="btnWizNext">Avanti</button>
+          <button class="action-btn primary" id="btnFinishOnboarding" style="display: none;">Inizia con EVE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioPlayer" preload="auto"></audio>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Guido - Tutor di Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 10px;
+    }
+
+    /* Container */
+    .widget-container {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Speech Bubble */
+    .bubble {
+      width: 100%;
+      background: rgba(14, 18, 32, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 240, 255, 0.2);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #f1f5f9;
+      position: relative;
+      margin-bottom: 12px;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      -webkit-app-region: drag;
+    }
+
+    .bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 10px 0;
+      border-style: solid;
+      border-color: rgba(14, 18, 32, 0.94) transparent;
+      display: block;
+      width: 0;
+    }
+
+    .bubble-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .bubble-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #00f0ff;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .bubble-close {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 14px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 4px;
+      transition: all 0.2s;
+      -webkit-app-region: no-drag;
+    }
+
+    .bubble-close:hover {
+      background: rgba(255, 77, 109, 0.2);
+      color: #ff4d6d;
+    }
+
+    .bubble-text {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+      min-height: 38px;
+    }
+
+    .bubble-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      -webkit-app-region: no-drag;
+    }
+
+    .btn-action {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f1f5f9;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-action:hover {
+      background: rgba(0, 240, 255, 0.15);
+      border-color: #00f0ff;
+      color: #00f0ff;
+    }
+
+    .btn-action.resume {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: rgba(0, 240, 255, 0.5);
+      color: #00f0ff;
+      font-weight: 700;
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.25);
+    }
+
+    .btn-action.resume:hover {
+      background: rgba(0, 240, 255, 0.35);
+      border-color: #00f0ff;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
+    }
+
+    .btn-action.snooze:hover {
+      background: rgba(250, 204, 21, 0.15);
+      border-color: #facc15;
+      color: #facc15;
+    }
+
+    /* Penguin Sprite */
+    .penguin-wrapper {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      cursor: grab;
+      -webkit-app-region: drag;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+    }
+
+    .penguin-wrapper:active {
+      cursor: grabbing;
+    }
+
+    .penguin-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      animation: gentleBob 2s infinite ease-in-out;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="widget-container">
+    <!-- Bubble -->
+    <div class="bubble" id="guidoBubble">
+      <div class="bubble-header">
+        <span class="bubble-title" id="guidoTitle">🐧 GUIDO • TUTOR DI STUDIO</span>
+        <button class="bubble-close" id="btnCloseGuido" title="Chiudi">✕</button>
+      </div>
+      <div class="bubble-text" id="guidoQuote">
+        Ehi! Sono 5 minuti che non salvi il documento... forza, un passo alla volta!
+      </div>
+      <div class="bubble-actions">
+        <button class="btn-action resume" id="btnResumeStudy" title="Riprendi lo studio e apri il documento Word">
+          <span>▶️</span> <span>Riprendi</span>
+        </button>
+        <button class="btn-action snooze" id="btnSnoozeGuido" title="Non disturbare per 15 minuti">
+          <span>⏸️</span> <span>Pausa 15m</span>
+        </button>
+        <button class="btn-action" id="btnSpeakQuote" title="Fai pronunciare la frase a voce">
+          <span>🔊</span> <span>Ascolta</span>
+        </button>
+        <button class="btn-action" id="btnNextQuote" title="Mostra un altro consiglio di studio">
+          <span>🎲</span> <span>Altro</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Penguin Animation -->
+    <div class="penguin-wrapper" id="penguinWrap">
+      <img class="penguin-img" id="penguinSprite" src="./assets/guido/guido_idle_0.png" alt="Tutor" />
+    </div>
+  </div>
+
+  <audio id="guidoAudioPlayer" style="display: none;"></audio>
+
+  <script>
+    let STUDY_QUOTES = [
+      "Ehi! Sono 5 minuti che non scrivi... il tuo manuale non si studia da solo! Salva spesso e continuiamo!",
+      "Tecnica Pomodoro: 25 minuti di concentrazione massima e 5 di pausa ti raddoppiano la memoria.",
+      "Active Recall: prova a ripetere ad alta voce i concetti chiave senza guardare il testo!",
+      "Spaced Repetition: rivedi gli argomenti complessi a distanza di 1, 3 e 7 giorni per fissarli a lungo termine.",
+      "Scomponi i capitoli lunghi in sotto-obiettivi da 2 pagine: la costanza batte le maratone!",
+      "Un buon schema con parole chiave in grassetto ti farà risparmiare ore prima dell'esame!"
+    ];
+
+    (async () => {
+      try {
+        if (window.eveAPI && window.eveAPI.getConfig) {
+          const cfg = await window.eveAPI.getConfig();
+          const mName = (cfg && cfg.mascotName) ? cfg.mascotName : 'Guido';
+          const mSub = (cfg && cfg.mascotSubtitle) ? cfg.mascotSubtitle : 'TUTOR DI STUDIO';
+          const uName = (cfg && cfg.userName) ? cfg.userName : '';
+          const titleEl = document.getElementById('guidoTitle');
+          if (titleEl) titleEl.textContent = `🐧 ${mName.toUpperCase()} • ${mSub.toUpperCase()}`;
+          document.title = `${mName} - ${mSub}`;
+          if (uName) {
+            STUDY_QUOTES[0] = `Ehi ${uName}! Sono 5 minuti che non scrivi... il tuo manuale non si studia da solo!`;
+            STUDY_QUOTES.push(`Forza ${uName}! Un bel riassunto chiaro oggi e l'obiettivo sarà una passeggiata!`);
+            const qEl = document.getElementById('guidoQuote');
+            if (qEl) qEl.textContent = STUDY_QUOTES[0];
+          }
+        }
+      } catch (e) {}
+    })();
+
+    let currentQuoteIndex = 0;
+    const sprite = document.getElementById('penguinSprite');
+    const quoteEl = document.getElementById('guidoQuote');
+    const audioPlayer = document.getElementById('guidoAudioPlayer');
+
+    // Sprite Animation Engine
+    let frameIndex = 0;
+    const idleFrames = [
+      './assets/guido/guido_idle_0.png',
+      './assets/guido/guido_idle_1.png',
+      './assets/guido/guido_idle_2.png',
+      './assets/guido/guido_idle_3.png',
+      './assets/guido/guido_idle_4.png',
+      './assets/guido/guido_idle_5.png'
+    ];
+
+    setInterval(() => {
+      frameIndex = (frameIndex + 1) % idleFrames.length;
+      
+      // Random blink / wink
+      const rand = Math.random();
+      if (rand < 0.08) {
+        sprite.src = './assets/guido/guido_blink.png';
+      } else if (rand < 0.12) {
+        sprite.src = './assets/guido/guido_wink.png';
+      } else {
+        sprite.src = idleFrames[frameIndex];
+      }
+    }, 280);
+
+    // Set Quote
+    function setRandomQuote() {
+      currentQuoteIndex = (currentQuoteIndex + 1) % STUDY_QUOTES.length;
+      quoteEl.textContent = STUDY_QUOTES[currentQuoteIndex];
+    }
+
+    document.getElementById('btnNextQuote').addEventListener('click', setRandomQuote);
+
+    // Close button
+    document.getElementById('btnCloseGuido').addEventListener('click', () => {
+      if (window.eveAPI && window.eveAPI.hideGuido) {
+        window.eveAPI.hideGuido();
+      }
+    });
+
+    // Resume study & open Word
+    document.getElementById('btnResumeStudy').addEventListener('click', async () => {
+      if (window.eveAPI && window.eveAPI.resumeStudyFromGuido) {
+        try {
+          await window.eveAPI.resumeStudyFromGuido();
+        } catch (e) {
+          console.error('Error resuming study from Guido:', e);
+        }
+      }
+    });
+
+    // Snooze 15 minutes
+    document.getElementById('btnSnoozeGuido').addEventListener('click', () => {
+      if (window.eveAPI && window.eveAPI.snoozeGuido) {
+        window.eveAPI.snoozeGuido();
+      }
+    });
+
+    // Speak quote aloud via EVE
+    document.getElementById('btnSpeakQuote').addEventListener('click', async () => {
+      const text = quoteEl.textContent;
+      if (window.eveAPI && window.eveAPI.synthesizeSpeech) {
+        try {
+          const config = await window.eveAPI.getConfig();
+          const audioUrl = await window.eveAPI.synthesizeSpeech(text, config);
+          if (audioUrl) {
+            audioPlayer.src = audioUrl;
+            audioPlayer.play();
+          }
+        } catch (e) {
+          console.warn('Speech error:', e);
+        }
+      }
+    });
+
+    // Window message listener if custom quote passed
+    if (window.eveAPI && window.eveAPI.onGuidoQuote) {
+      window.eveAPI.onGuidoQuote((customText) => {
+        if (customText) quoteEl.textContent = customText;
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVE — Assistente Personale AI Desktop &amp; Mobile</title>
+  <meta name="description" content="EVE è l'assistente personale AI local-first per Windows e macOS: voce naturale, sincronizzazione iCloud 2-Vie, revisione AI documenti Word, scaletta intelligente e web app mobile.">
+  <link rel="icon" type="image/png" href="./eve-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07080d;
+      --surface: rgba(20, 23, 36, 0.72);
+      --surface-solid: #111420;
+      --border: rgba(255, 255, 255, 0.09);
+      --iris: #8052ff;
+      --cyan: #00f0ff;
+      --emerald: #34d399;
+      --text: #f4f6fb;
+      --muted: #98a2b3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(128, 82, 255, 0.22), transparent 42%),
+        radial-gradient(circle at 84% 20%, rgba(0, 240, 255, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0 36px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      box-shadow: 0 0 24px rgba(128, 82, 255, 0.45);
+    }
+    nav {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      font-size: 14px;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--text); }
+    .hero {
+      text-align: center;
+      padding: 38px 16px 48px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      color: var(--cyan);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #ffffff 30%, #c4b5fd 70%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 30px;
+      font-size: 17px;
+      color: var(--muted);
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--iris), #5b34da);
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(128, 82, 255, 0.35);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+      backdrop-filter: blur(12px);
+    }
+    .btn-secondary:hover { border-color: rgba(0, 240, 255, 0.45); }
+    .release-meta {
+      font-size: 13px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      margin-top: 42px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      backdrop-filter: blur(16px);
+    }
+    .card-icon {
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+    .card h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .quickstart {
+      margin-top: 56px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px;
+    }
+    .quickstart h2 {
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    .step-num {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="./eve-icon.png" alt="EVE Logo">
+        <span>EVE</span>
+      </div>
+      <nav>
+        <a href="#features">Funzionalità</a>
+        <a href="#setup">Guida Rapida</a>
+        <a id="navGithubLink" href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="pill">✨ Local-First • Zero Abbonamenti Obbligatori • Windows &amp; macOS</div>
+      <h1>Il tuo assistente personale AI,<br>tutto sul tuo PC.</h1>
+      <p>
+        EVE organizza la tua giornata intorno ai tuoi impegni iCloud, parla con voce neurale naturale, revisiona ed impagina i tuoi documenti Word con l'AI e ti segue anche da smartphone via tunnel sicuro.
+      </p>
+      <div class="cta-row">
+        <a id="btnDownloadWin" class="btn btn-primary" href="#setup">⬇ Scarica per Windows (.exe)</a>
+        <a id="btnDownloadMac" class="btn btn-secondary" href="#setup">🍎 Scarica per macOS (.dmg)</a>
+        <a id="btnViewReleases" class="btn btn-secondary" href="https://github.com" target="_blank" rel="noopener">📦 Tutte le Release</a>
+      </div>
+      <div class="release-meta" id="releaseMeta">Rilevamento ultima versione su GitHub Releases...</div>
+    </section>
+
+    <section class="grid" id="features">
+      <div class="card">
+        <div class="card-icon">🗓️</div>
+        <h3>iCloud Calendari 2-Vie (CalDAV)</h3>
+        <p>Rileva automaticamente tutti i tuoi calendari Apple iCloud e crea, modifica o cancella eventi con linguaggio naturale.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎙️</div>
+        <h3>Voce Neurale &amp; "Hey Eve"</h3>
+        <p>Voci gratuite Microsoft Edge Neural oppure ElevenLabs / Google Gemini AI, con widget flottante desktop e ascolto a mani libere.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📄</div>
+        <h3>Studio &amp; Impaginazione AI Word</h3>
+        <p>Cronometro studio con tutor animato, correzione ortografica/terminologica AI e layout editoriale professionale sui tuoi file <code>.docx</code>.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📱</div>
+        <h3>Smartphone Companion &amp; QR</h3>
+        <p>Collega iPhone o Android con un tap tramite Cloudflare Quick Tunnel HTTPS ovunque ti trovi, senza aprire porte sul router.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🧠</div>
+        <h3>Memoria &amp; Privacy 100% Locale</h3>
+        <p>Tutte le chiavi API, le preferenze e i ricordi restano nella cartella utente del tuo PC (<code>%APPDATA%\eve</code>), mai sui nostri server.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⏱️</div>
+        <h3>Scaletta Dinamica &amp; Email</h3>
+        <p>Time-blocking attorno ai tuoi appuntamenti reali (con buffer spostamenti) e monitoraggio Gmail per rate e avvisi prioritari.</p>
+      </div>
+    </section>
+
+    <section class="quickstart" id="setup">
+      <h2>Avvio in 3 minuti</h2>
+      <div class="steps">
+        <div>
+          <span class="step-num">STEP 01</span>
+          <h4>Installa EVE</h4>
+          <p style="font-size: 13.5px; color: var(--muted);">Scarica l'installer per Windows (<code>EVE Setup.exe</code>) oppure avvia da sorgente con <code>npm install &amp;&amp; npm start</code>.</p>
+        </div>
+        <div>
+          <span class="step-num">STEP 02</span>
+          <h4>Procedura Guidata</h4>
+          <p style="font-size: 13.5px; color: var(--muted);">Al primo avvio, il Wizard in 3 step ti chiede nome, città, voce preferita ed eventuale chiave gratuita Google Gemini.</p>
+        </div>
+        <div>
+          <span class="step-num">STEP 03</span>
+          <h4>Collega i tuoi Servizi</h4>
+          <p style="font-size: 13.5px; color: var(--muted);">Nelle Impostazioni puoi rilevare i calendari iCloud CalDAV, collegare Gmail ed esportare un backup JSON della configurazione.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      EVE Personal AI Assistant • Open Source Desktop App • Dati salvati esclusivamente in locale.
+    </footer>
+  </div>
+
+  <script>
+    (function resolveGithubRelease() {
+      const metaEl = document.getElementById('releaseMeta');
+      const btnWin = document.getElementById('btnDownloadWin');
+      const btnMac = document.getElementById('btnDownloadMac');
+      const btnAll = document.getElementById('btnViewReleases');
+      const navGh = document.getElementById('navGithubLink');
+
+      const params = new URLSearchParams(window.location.search);
+      let repoSlug = params.get('repo') || '';
+      if (!repoSlug && window.location.hostname.endsWith('.github.io')) {
+        const owner = window.location.hostname.split('.')[0];
+        const parts = window.location.pathname.split('/').filter(Boolean);
+        if (parts.length > 0) repoSlug = `${owner}/${parts[0]}`;
+      }
+      if (!repoSlug) {
+        repoSlug = 'TryyNexus/Eve-PA';
+      }
+
+      const ghUrl = `https://github.com/${repoSlug}`;
+      const relPageUrl = `${ghUrl}/releases/latest`;
+      if (navGh) navGh.href = ghUrl;
+      if (btnAll) btnAll.href = `${ghUrl}/releases`;
+      if (btnWin) btnWin.href = relPageUrl;
+      if (btnMac) btnMac.href = relPageUrl;
+
+      fetch(`https://api.github.com/repos/${repoSlug}/releases/latest`)
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data || !Array.isArray(data.assets)) {
+            metaEl.textContent = `Repository: ${repoSlug} (visita GitHub Releases per scaricare)`;
+            return;
+          }
+          const winAsset = data.assets.find(a => a.name.toLowerCase().endsWith('.exe'));
+          const macAsset = data.assets.find(a => a.name.toLowerCase().endsWith('.dmg'));
+          if (winAsset && btnWin) btnWin.href = winAsset.browser_download_url;
+          if (macAsset && btnMac) btnMac.href = macAsset.browser_download_url;
+          metaEl.textContent = `Ultima release: ${data.tag_name || data.name || 'latest'} • ${repoSlug}`;
+        })
+        .catch(() => {
+          metaEl.textContent = `Release disponibili su github.com/${repoSlug}/releases`;
+        });
+    })();
+  </script>
+</body>
+</html>

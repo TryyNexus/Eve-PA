@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>EVE - Desktop Widget</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      padding: 12px;
+    }
+
+    .widget-root {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      position: relative;
+      width: 100%;
+    }
+
+    /* Speech Bubble */
+    .speech-bubble {
+      display: none;
+      width: 290px;
+      max-height: 150px;
+      background: #12141a;
+      backdrop-filter: blur(18px);
+      border: 1px solid #3d3319;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #f1f5f9;
+      margin-bottom: 12px;
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bubble-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #262933;
+      padding-bottom: 5px;
+      -webkit-app-region: drag;
+    }
+
+    .bubble-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #d4af37;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .bubble-controls {
+      display: flex;
+      gap: 6px;
+      -webkit-app-region: no-drag;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: #1c1912;
+      color: #d4af37;
+    }
+
+    .bubble-content {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #e2e8f0;
+      max-height: 85px;
+      overflow-y: auto;
+      word-break: break-word;
+      padding-right: 4px;
+    }
+
+    .bubble-content::-webkit-scrollbar {
+      width: 4px;
+    }
+    .bubble-content::-webkit-scrollbar-thumb {
+      background: #3d3319;
+      border-radius: 4px;
+    }
+
+    /* Soundwave Visualizer */
+    .wave-visualizer {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 20px;
+      margin-top: 4px;
+    }
+
+    .wave-bar {
+      width: 3px;
+      height: 6px;
+      background: #d4af37;
+      border-radius: 2px;
+      animation: waveDance 0.8s infinite ease-in-out;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; background: #e02438; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; background: #d4af37; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; background: #e02438; }
+    .wave-bar:nth-child(5) { animation-delay: 0.6s; background: #d4af37; }
+
+    @keyframes waveDance {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+
+    /* Orb Wrapper */
+    .orb-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    /* Mini toolbar on hover */
+    .orb-tools {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      opacity: 0;
+      transform: translateX(6px);
+      transition: all 0.25s ease;
+      -webkit-app-region: no-drag;
+    }
+
+    .orb-wrapper:hover .orb-tools {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .tool-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #181b22;
+      border: 1px solid #3d3319;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s;
+    }
+
+    .tool-btn:hover {
+      border-color: #d4af37;
+      color: #d4af37;
+      transform: scale(1.1);
+    }
+
+    /* Holographic Orb */
+    .eve-orb {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-app-region: no-drag;
+      background: #0a0b0e;
+      border: 2px solid #3d3319;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .eve-orb:hover {
+      transform: scale(1.08);
+      border-color: #d4af37;
+    }
+
+    .eve-orb:active {
+      transform: scale(0.95);
+    }
+
+    /* Rotating Tech Ring */
+    .orb-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 78px;
+      height: 78px;
+      margin-top: -39px;
+      margin-left: -39px;
+      border-radius: 50%;
+      border: 1.5px dashed #d4af37;
+      pointer-events: none;
+      transform-origin: center center;
+      animation: rotateRing 10s linear infinite;
+    }
+
+    .orb-ring.inner {
+      width: 60px;
+      height: 60px;
+      margin-top: -30px;
+      margin-left: -30px;
+      border: 1px solid #3d3319;
+      border-top-color: #d4af37;
+      transform-origin: center center;
+      animation: rotateRingRev 6s linear infinite;
+    }
+
+    .widget-logo-img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+      pointer-events: none;
+      display: block;
+      margin: auto;
+      border: 1px solid #3d3319;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+      transition: transform 0.25s ease;
+    }
+
+    .eve-orb:hover .widget-logo-img {
+      transform: scale(1.06);
+    }
+
+    /* Core icon */
+    .orb-icon {
+      display: none;
+    }
+
+    /* States */
+    .eve-orb.listening {
+      background: #221214;
+      border-color: #e02438;
+      animation: listeningPulse 1.2s infinite ease-in-out;
+    }
+
+    .eve-orb.thinking {
+      background: #1c1912;
+      border-color: #d4af37;
+      animation: thinkingRotate 1.5s infinite linear;
+    }
+
+    @keyframes rotateRing {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes rotateRingRev {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes listeningPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 25px rgba(236, 72, 153, 0.6); }
+      50% { transform: scale(1.08); box-shadow: 0 0 45px rgba(236, 72, 153, 1); }
+    }
+
+    @keyframes thinkingRotate {
+      0% { transform: rotate(0deg) scale(1.02); }
+      100% { transform: rotate(360deg) scale(1.02); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Draggable grip bar */
+    .drag-grip {
+      position: absolute;
+      top: -12px;
+      right: 28px;
+      width: 24px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      -webkit-app-region: drag;
+      cursor: grab;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget-root">
+    <!-- Speech Bubble -->
+    <div class="speech-bubble" id="speechBubble">
+      <div class="bubble-header">
+        <span class="bubble-title" id="bubbleTitle">🔮 EVE • ASSISTENTE</span>
+        <div class="bubble-controls">
+          <button class="icon-btn" id="btnOpenMain" title="Apri applicazione completa">🖥️</button>
+          <button class="icon-btn" id="btnCloseBubble" title="Chiudi fumetto">✕</button>
+        </div>
+      </div>
+      <div class="bubble-content" id="bubbleText">
+        Clicca sull'Orb per parlare a EVE!
+      </div>
+      <div class="wave-visualizer" id="waveVisualizer">
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+      </div>
+    </div>
+
+    <!-- Orb & Tools -->
+    <div class="orb-wrapper">
+      <div class="drag-grip" title="Trascina il widget"></div>
+      
+      <div class="orb-tools">
+        <button class="tool-btn" id="btnOpenAppSide" title="Apri EVE">🖥️</button>
+        <button class="tool-btn" id="btnHideWidget" title="Nascondi Widget">✕</button>
+      </div>
+
+      <div class="eve-orb" id="eveOrb" title="Clicca per parlare con EVE">
+        <div class="orb-ring"></div>
+        <div class="orb-ring inner"></div>
+        <img src="assets/icon.png" class="widget-logo-img" alt="EVE">
+        <span class="orb-icon" id="orbIcon">🎙️</span>
+      </div>
+    </div>
+  </div>
+
+  <audio id="widgetAudioPlayer" style="display: none;"></audio>
+
+  <script>
+    const eveOrb = document.getElementById('eveOrb');
+    const orbIcon = document.getElementById('orbIcon');
+    const speechBubble = document.getElementById('speechBubble');
+    const bubbleTitle = document.getElementById('bubbleTitle');
+    const bubbleText = document.getElementById('bubbleText');
+    const waveVisualizer = document.getElementById('waveVisualizer');
+    const widgetAudioPlayer = document.getElementById('widgetAudioPlayer');
+
+    let isRecording = false;
+    let mediaRecorder = null;
+    let audioStream = null;
+    let recordedChunks = [];
+    let silenceInterval = null;
+    let silenceAudioCtx = null;
+    let autoHideTimer = null;
+
+    // Expand window to show bubble
+    function showBubble(title, text, showWave = false) {
+      if (title) bubbleTitle.textContent = title;
+      if (text) bubbleText.textContent = text;
+      waveVisualizer.style.display = showWave ? 'flex' : 'none';
+      speechBubble.style.display = 'flex';
+      
+      if (autoHideTimer) clearTimeout(autoHideTimer);
+    }
+
+    function scheduleAutoHide(delayMs = 12000) {
+      if (autoHideTimer) clearTimeout(autoHideTimer);
+      autoHideTimer = setTimeout(() => {
+        if (!isRecording) {
+          speechBubble.style.display = 'none';
+        }
+      }, delayMs);
+    }
+
+    // Play Sci-Fi Chime
+    function playWakeChime() {
+      try {
+        const chimeUrl = new URL('audio/chime.wav', window.location.href).href;
+        const chime = new Audio(chimeUrl);
+        chime.volume = 0.85;
+        chime.play().catch(e => {
+          playWebAudioChime();
+        });
+      } catch (e) {
+        playWebAudioChime();
+      }
+    }
+
+    function playWebAudioChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const freqs = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        freqs.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const start = now + idx * 0.065;
+          osc.type = idx === freqs.length - 1 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.2, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.5);
+        });
+        setTimeout(() => { try { ctx.close(); } catch(e){} }, 1200);
+      } catch (err) {}
+    }
+
+    // Click Orb: Trigger Sound + "Dimmi!" + Listen!
+    eveOrb.addEventListener('click', async () => {
+      if (isRecording) {
+        stopListening();
+        return;
+      }
+      activateEveSequence();
+    });
+
+    async function activateEveSequence() {
+      if (isRecording) return;
+
+      // 1. Chime immediato
+      playWakeChime();
+
+      showBubble('🔮 EVE • RISVEGLIO', '⚡ Eve sveglia! Un momento...');
+      eveOrb.classList.remove('listening', 'thinking');
+      orbIcon.textContent = '⚡';
+
+      // 2. Pronuncia vocale "Dimmi!"
+      setTimeout(() => {
+        playDimmiAndStartMic();
+      }, 350);
+    }
+
+    function playDimmiAndStartMic() {
+      let started = false;
+      const startMicOnce = () => {
+        if (started) return;
+        started = true;
+        startListening();
+      };
+
+      try {
+        const dimmiUrl = new URL('audio/dimmi.mp3', window.location.href).href;
+        const dimmiAudio = new Audio(dimmiUrl);
+        dimmiAudio.volume = 1.0;
+        dimmiAudio.onended = startMicOnce;
+        dimmiAudio.onerror = async () => {
+          try {
+            const cfg = await window.eveAPI.getConfig();
+            const res = await window.eveAPI.synthesizeSpeech('Dimmi!', cfg);
+            const dataUrl = (typeof res === 'string') ? res : (res && res.audioData ? `data:${res.mimeType || 'audio/mp3'};base64,${res.audioData}` : null);
+            if (dataUrl) {
+              const snd = new Audio(dataUrl);
+              snd.onended = startMicOnce;
+              snd.onerror = startMicOnce;
+              await snd.play();
+              return;
+            }
+          } catch(e){}
+          startMicOnce();
+        };
+        dimmiAudio.play().catch(e => {
+          dimmiAudio.onerror();
+        });
+      } catch (err) {
+        startMicOnce();
+      }
+    }
+
+    async function startListening() {
+      try {
+        let audioConstraints = { audio: true };
+        const cfg = await window.eveAPI.getConfig();
+        if (cfg && cfg.selectedMicrophoneId && cfg.selectedMicrophoneId !== 'default') {
+          audioConstraints.audio = { deviceId: { exact: cfg.selectedMicrophoneId } };
+        }
+
+        audioStream = await navigator.mediaDevices.getUserMedia(audioConstraints);
+        recordedChunks = [];
+
+        let mimeType = 'audio/webm';
+        if (!MediaRecorder.isTypeSupported('audio/webm')) {
+          if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
+          else if (MediaRecorder.isTypeSupported('audio/ogg')) mimeType = 'audio/ogg';
+        }
+
+        mediaRecorder = new MediaRecorder(audioStream, { mimeType });
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          cleanupAudioAnalyser();
+          if (audioStream) {
+            audioStream.getTracks().forEach(t => t.stop());
+            audioStream = null;
+          }
+
+          if (recordedChunks.length === 0) {
+            resetOrbUI();
+            return;
+          }
+
+          const audioBlob = new Blob(recordedChunks, { type: mimeType });
+          recordedChunks = [];
+
+          showBubble('🔮 EVE • ELABORAZIONE', '⏳ Trascrivo la richiesta con Gemini...', false);
+          eveOrb.classList.remove('listening');
+          eveOrb.classList.add('thinking');
+          orbIcon.textContent = '⏳';
+
+          const reader = new FileReader();
+          reader.onloadend = async () => {
+            try {
+              const base64Audio = reader.result.split(',')[1];
+              const transcribeRes = await window.eveAPI.transcribeAudio(base64Audio, mimeType);
+
+              if (transcribeRes && transcribeRes.success && transcribeRes.text) {
+                showBubble('👤 TU:', `"${transcribeRes.text}"\n\nSto pensando alla risposta...`, false);
+                const chatRes = await window.eveAPI.chatWithEve(transcribeRes.text);
+
+                eveOrb.classList.remove('thinking');
+                orbIcon.textContent = '🎙️';
+
+                if (chatRes && chatRes.success && chatRes.replyText) {
+                  showBubble('🔮 EVE:', chatRes.replyText, false);
+                  if (chatRes.audioData || chatRes.replyText) {
+                    speakWidget(chatRes.audioData, chatRes.replyText);
+                  }
+                  scheduleAutoHide(14000);
+                } else {
+                  showBubble('🔮 EVE:', chatRes && chatRes.error ? chatRes.error : 'Non sono riuscita a rispondere.', false);
+                  scheduleAutoHide(6000);
+                }
+              } else {
+                eveOrb.classList.remove('thinking');
+                orbIcon.textContent = '🎙️';
+                showBubble('🔮 EVE:', 'Non ho compreso le parole pronunciate. Riprova quando vuoi!', false);
+                scheduleAutoHide(5000);
+              }
+            } catch (err) {
+              console.error(err);
+              resetOrbUI();
+              showBubble('🔮 EVE:', 'Si è verificato un errore di connessione.', false);
+              scheduleAutoHide(5000);
+            }
+          };
+          reader.readAsDataURL(audioBlob);
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        eveOrb.classList.add('listening');
+        orbIcon.textContent = '⏹️';
+        showBubble('✨ IN ASCOLTO...', 'Parla pure! Rileverò automaticamente la fine della frase.', true);
+
+        // Auto silence detection
+        setupSilenceDetection(audioStream);
+
+      } catch (err) {
+        console.error('Mic error:', err);
+        resetOrbUI();
+        showBubble('⚠️ ERRORE MICROFONO', err.message, false);
+        scheduleAutoHide(5000);
+      }
+    }
+
+    function setupSilenceDetection(stream) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        silenceAudioCtx = new AudioCtx();
+        const src = silenceAudioCtx.createMediaStreamSource(stream);
+        const analyser = silenceAudioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const buffer = new Uint8Array(analyser.frequencyBinCount);
+
+        let spoke = false;
+        let silenceStart = null;
+        const startTime = Date.now();
+        const threshold = 14;
+        const silenceDuration = 1600;
+        const maxIdle = 8500;
+
+        silenceInterval = setInterval(() => {
+          if (!isRecording) {
+            clearInterval(silenceInterval);
+            silenceInterval = null;
+            return;
+          }
+          analyser.getByteFrequencyData(buffer);
+          let total = 0;
+          for (let i = 0; i < buffer.length; i++) total += buffer[i];
+          const avg = total / buffer.length;
+
+          if (avg > threshold) {
+            spoke = true;
+            silenceStart = null;
+          } else if (spoke) {
+            if (!silenceStart) {
+              silenceStart = Date.now();
+            } else if (Date.now() - silenceStart > silenceDuration) {
+              clearInterval(silenceInterval);
+              silenceInterval = null;
+              stopListening();
+            }
+          } else if (!spoke && Date.now() - startTime > maxIdle) {
+            clearInterval(silenceInterval);
+            silenceInterval = null;
+            cancelListening();
+          }
+        }, 150);
+      } catch (e) {
+        console.warn('Analyser setup error:', e);
+      }
+    }
+
+    function cleanupAudioAnalyser() {
+      if (silenceInterval) {
+        clearInterval(silenceInterval);
+        silenceInterval = null;
+      }
+      if (silenceAudioCtx) {
+        try { silenceAudioCtx.close(); } catch(e){}
+        silenceAudioCtx = null;
+      }
+    }
+
+    function stopListening() {
+      cleanupAudioAnalyser();
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        isRecording = false;
+        mediaRecorder.stop();
+      } else {
+        resetOrbUI();
+      }
+    }
+
+    function cancelListening() {
+      cleanupAudioAnalyser();
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        isRecording = false;
+        recordedChunks = [];
+        mediaRecorder.stop();
+        if (audioStream) {
+          audioStream.getTracks().forEach(t => t.stop());
+          audioStream = null;
+        }
+      }
+      resetOrbUI();
+      showBubble('🔮 EVE', 'Nessuna richiesta rilevata. Clicca l\'Orb quando desideri!', false);
+      scheduleAutoHide(4000);
+    }
+
+    function resetOrbUI() {
+      isRecording = false;
+      eveOrb.classList.remove('listening', 'thinking');
+      orbIcon.textContent = '🎙️';
+      waveVisualizer.style.display = 'none';
+    }
+
+    // Controls
+    document.getElementById('btnOpenMain').addEventListener('click', () => {
+      if (window.eveAPI && window.eveAPI.openMainWindow) {
+        window.eveAPI.openMainWindow();
+      }
+    });
+    document.getElementById('btnOpenAppSide').addEventListener('click', () => {
+      if (window.eveAPI && window.eveAPI.openMainWindow) {
+        window.eveAPI.openMainWindow();
+      }
+    });
+
+    document.getElementById('btnCloseBubble').addEventListener('click', () => {
+      speechBubble.style.display = 'none';
+    });
+
+    document.getElementById('btnHideWidget').addEventListener('click', () => {
+      if (window.eveAPI && window.eveAPI.hideWidget) {
+        window.eveAPI.hideWidget();
+      }
+    });
+
+    // Promemoria e Notifiche a schermo
+    if (window.eveAPI && window.eveAPI.onReminderTriggered) {
+      window.eveAPI.onReminderTriggered((reminder) => {
+        playWakeChime();
+        eveOrb.classList.add('thinking');
+        orbIcon.textContent = '🔔';
+        showBubble('🔔 PROMEMORIA • EVE', `${reminder.title}\n\n${reminder.message}`, false);
+        scheduleAutoHide(20000);
+        setTimeout(() => {
+          if (!isRecording) {
+            eveOrb.classList.remove('thinking');
+            orbIcon.textContent = '🎙️';
+          }
+        }, 8000);
+      });
+    }
+
+    function speakWidget(audioData, fallbackText) {
+      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      if (audioData && widgetAudioPlayer) {
+        widgetAudioPlayer.src = audioData;
+        widgetAudioPlayer.play().catch(err => {
+          console.warn('[Widget] Audio error, falling back to WebSpeech:', err);
+          speakWidgetFallback(fallbackText);
+        });
+      } else if (fallbackText) {
+        speakWidgetFallback(fallbackText);
+      }
+    }
+
+    function speakWidgetFallback(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const cleaned = text
+          .replace(/<[^>]*>/g, '')
+          .replace(/[*_#`~>]/g, '')
+          .replace(/https?:\/\/[^\s]+/g, 'il link')
+          .trim();
+        if (!cleaned) return;
+        const utt = new SpeechSynthesisUtterance(cleaned);
+        utt.lang = 'it-IT';
+        const voices = window.speechSynthesis.getVoices();
+        const it = voices.find(v => v.lang === 'it-IT' || (v.lang && v.lang.startsWith('it')));
+        if (it) utt.voice = it;
+        window.speechSynthesis.speak(utt);
+      } catch (e) {
+        console.warn('[Widget] WebSpeech fallback error:', e);
+      }
+    }
+
+    if (window.eveAPI && window.eveAPI.onPlayReminderAudio) {
+      window.eveAPI.onPlayReminderAudio((audioUrl) => {
+        speakWidget(audioUrl, 'Notifica a schermo');
+      });
+    }
+  </script>
+</body>
+</html>

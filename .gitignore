@@ -1,0 +1,24 @@
+node_modules/
+dist/
+out/
+ios/
+android/
+
+# Local binaries fetched via scripts/fetch-cloudflared.js
+bin/*.exe
+bin/*.old
+bin/.*.old
+
+# Personal user config, state, logs, and shortcuts
+eve-config*.json
+eve-memory.json
+eve-reminders.json
+eve-schedule.json
+user-profile.md
+profilo-*.md
+LINK_TELEFONO.txt
+*.log
+*.lnk
+.env*
+.DS_Store
+Thumbs.db

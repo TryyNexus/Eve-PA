@@ -1,0 +1,22 @@
+{
+  "appId": "com.eve.assistant",
+  "appName": "EVE",
+  "webDir": "src/mobile",
+  "bundledWebRuntime": false,
+  "server": {
+    "cleartext": true,
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true,
+    "backgroundColor": "#090A0F"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#090A0F"
+    }
+  }
+}

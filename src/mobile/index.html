@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="EVE">
+  <meta name="theme-color" content="#0a0b0e">
+  <title>EVE • Mobile</title>
+  
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="manifest" href="manifest.json">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Main App Shell -->
+  <div class="app-container">
+    <!-- iOS Safe Area Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <img src="icon.png" alt="EVE" class="header-brand-logo">
+        <div class="header-brand-title">
+          <span class="app-brand">EVE</span>
+          <div class="status-dot online" id="connectionDot" title="Connesso a EVE"></div>
+        </div>
+      </div>
+      <div class="header-center">
+        <span class="header-date" id="headerDate">Oggi</span>
+      </div>
+      <div class="header-right">
+        <button class="header-btn" id="btnRefresh" title="Aggiorna dati">🔄</button>
+        <button class="header-btn" id="btnSettings" title="Impostazioni">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Floating In-App Notification Toast for Reminders -->
+    <div class="notification-toast" id="notificationToast" style="display: none;">
+      <div class="toast-icon">🔔</div>
+      <div class="toast-content">
+        <div class="toast-title" id="toastTitle">Promemoria EVE</div>
+        <div class="toast-desc" id="toastDesc">È il momento!</div>
+      </div>
+      <button class="toast-close" id="btnCloseToast" aria-label="Chiudi notifica">✕</button>
+    </div>
+
+    <!-- Main Scrollable Content Area -->
+    <main class="app-content">
+
+      <!-- ================= TAB 1: HOME & ASSISTANT ================= -->
+      <section class="tab-pane active" id="tabHome">
+        
+        <!-- Welcome Greeting Card -->
+        <div class="welcome-card card" id="cardWelcome">
+          <div class="welcome-meta">
+            <span class="welcome-subtitle" id="welcomeSubtitle">BUONGIORNO</span>
+            <h1 class="welcome-title" id="welcomeTitle">Benvenuto</h1>
+          </div>
+          <div class="battery-status" id="studyPill">
+            <span class="pill-dot"></span>
+            <span id="studyPillText">Studio: Inattivo (0m / 3h)</span>
+          </div>
+        </div>
+
+        <!-- Holographic Orb Section -->
+        <div class="orb-section">
+          <div class="orb-container" id="mobileOrb" title="Tocca per parlare con EVE">
+            <div class="orb-ring ring-outer"></div>
+            <div class="orb-ring ring-middle"></div>
+            <div class="orb-ring ring-inner"></div>
+            <div class="orb-core">
+              <span class="orb-icon" id="orbIcon">🎙️</span>
+            </div>
+          </div>
+
+          <div class="wave-visualizer" id="waveVisualizer">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+          </div>
+
+          <div class="orb-hint" id="orbHint">Tocca l'Orb per parlare a voce con EVE</div>
+        </div>
+
+        <!-- Quick Action Chips -->
+        <div class="chips-scroll">
+          <button class="chip-btn" data-query="Che impegni ho oggi?">📅 Impegni di oggi</button>
+          <button class="chip-btn" data-query="Che impegni ho domani?">🗓️ Impegni domani</button>
+          <button class="chip-btn" data-query="Cosa ho questo weekend?">🏖️ Weekend</button>
+          <button class="chip-btn" data-query="Inizia lo studio">⚖️ Avvia Studio</button>
+          <button class="chip-btn" data-query="Azzera la sessione di studio">🔄 Azzera Studio</button>
+          <button class="chip-btn" data-query="Quali notifiche ho attive?">🔔 Notifiche attive</button>
+        </div>
+
+        <!-- Text Chat Bar -->
+        <div class="chat-input-bar">
+          <input type="text" id="chatInput" placeholder="Chiedi qualcosa a EVE..." autocomplete="off">
+          <button class="send-btn" id="btnSendChat" aria-label="Invia">➤</button>
+        </div>
+
+        <!-- Live Conversation & Voice Briefing Card (Cronologia Chat) -->
+        <div class="card chat-history-card" id="cardChatHistory">
+          <div class="card-header">
+            <div class="card-title-row">
+              <span class="card-icon-tag ci-cyan">💬</span>
+              <h2>Cronologia & Risposte</h2>
+            </div>
+            <div class="card-header-actions">
+              <span class="badge-count" id="chatCountBadge" style="display: none;">0</span>
+              <button class="text-mini-btn" id="btnClearChat" title="Cancella cronologia messaggi" style="display: none;">Cancella</button>
+              <button class="text-mini-btn" id="btnCopyChat" title="Copia trascrizione conversazione">Copia</button>
+              <button class="card-collapse-btn" title="Comprimi o espandi"><span class="chevron-icon">▲</span></button>
+            </div>
+          </div>
+          <div class="chat-history-container" id="chatHistoryContainer">
+            <!-- Initial Daily Briefing entry from Eve -->
+            <div class="chat-msg-item briefing-msg" id="briefingMsgItem">
+              <div class="chat-msg-header">
+                <span class="chat-sender eve-sender"><span class="chat-dot"></span> Eve • Briefing iniziale</span>
+                <span class="chat-msg-time" id="briefingTime">Oggi</span>
+              </div>
+              <div class="chat-bubble eve-bubble">
+                <div id="briefingText" class="briefing-text">Sto raccogliendo i tuoi impegni e organizzando la scaletta della giornata...</div>
+              </div>
+            </div>
+
+            <!-- Dynamic Conversation History Stream -->
+            <div class="chat-history-messages" id="chatHistoryMessages"></div>
+          </div>
+        </div>
+
+        <!-- Interactive Daily Schedule Card (Programma della giornata) -->
+        <div class="card schedule-card" id="cardSchedule">
+          <div class="card-header">
+            <div class="card-title-row">
+              <span class="card-icon-tag ci-violet">📋</span>
+              <h2>Programma della Giornata</h2>
+            </div>
+            <div class="card-header-actions">
+              <span class="badge-count" id="scheduleCountBadge">0</span>
+              <button class="action-mini-btn" id="btnRegenerateSchedule" title="Ricalcola la scaletta attorno agli impegni iCloud">⚡ Ricalcola</button>
+              <button class="action-mini-btn primary" id="btnAddScheduleItem" title="Aggiungi attività manuale">+ Attività</button>
+              <button class="card-collapse-btn" title="Comprimi o espandi"><span class="chevron-icon">▲</span></button>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-intro">Attività e studio di oggi, modificabili da mobile o chiedendo a EVE.</p>
+            <div class="schedule-timeline" id="scheduleTimeline">
+              <div class="empty-state">Caricamento scaletta della giornata...</div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= TAB 2: AGENDA (iCloud Events) ================= -->
+      <section class="tab-pane" id="tabAgenda">
+        <div class="section-header">
+          <h2>📅 Calendario iCloud</h2>
+          <span class="badge" id="agendaCountBadge">0 impegni</span>
+        </div>
+
+        <div class="agenda-filter-bar">
+          <button class="filter-tab active" data-filter="today">Oggi</button>
+          <button class="filter-tab" data-filter="tomorrow">Domani</button>
+          <button class="filter-tab" data-filter="weekend">Weekend</button>
+          <button class="filter-tab" data-filter="all">Tutti (45gg)</button>
+        </div>
+
+        <div class="agenda-list" id="agendaList">
+          <div class="empty-state">Caricamento eventi dal calendario...</div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: STUDIO & DOCUMENTI ================= -->
+      <section class="tab-pane" id="tabStudio">
+        <div class="section-header">
+          <h2>📚 Studio & Documenti</h2>
+          <span class="badge badge-accent">Word & Drive</span>
+        </div>
+
+        <div class="study-hero-card">
+          <div class="study-status-indicator" id="studyHeroIndicator">
+            <span class="pulse-ring"></span>
+            <span class="status-name" id="studyHeroStatusText">Inattivo</span>
+          </div>
+
+          <div class="study-big-clock" id="studyBigClock">00:00:00</div>
+
+          <!-- Live Progress Bar -->
+          <div class="study-progress-bar-bg">
+            <div class="study-progress-bar-fill" id="studyProgressFill" style="width: 0%;"></div>
+          </div>
+
+          <div class="study-controls">
+            <button class="study-btn btn-start" id="btnStudyStart">▶️ Avvia Studio</button>
+            <button class="study-btn btn-stop" id="btnStudyStop" style="display: none;">⏹️ Termina Sessione</button>
+            <button class="study-btn btn-reset" id="btnStudyReset" title="Azzera la sessione di studio di oggi">🔄 Azzera</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Tempo Oggi</span>
+            <span class="stat-val" id="statTodayTime">0m</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Obiettivo</span>
+            <span class="stat-val" id="statGoal">3h</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Progresso</span>
+            <span class="stat-val" id="statProgress">0%</span>
+          </div>
+        </div>
+
+        <div class="action-card">
+          <button class="link-card-btn" id="btnOpenDriveDoc">
+            <span>📄 Apri Documento su Google Drive</span>
+            <span>↗</span>
+          </button>
+          <button class="link-card-btn" id="btnStudyReview" style="margin-top: 8px;">
+            <span>🔍 Revisione AI del Documento</span>
+            <span>⚡</span>
+          </button>
+        </div>
+
+        <div class="study-note-pill">
+          <span>⏰ Reset automatico alle 00:01 di ogni giorno</span>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: PROMEMORIA & NOTIFICHE ================= -->
+      <section class="tab-pane" id="tabNotifiche">
+        <div class="section-header">
+          <h2>🔔 Notifiche & Promemoria</h2>
+          <button class="add-mini-btn" id="btnOpenAddReminder">+ Nuova</button>
+        </div>
+
+        <p class="section-desc">Sincronizzate tra PC e iPhone: non alterano il tuo calendario iCloud!</p>
+
+        <!-- Banner Notifiche iPhone & Centro di Controllo Audio/Schermo -->
+        <div id="iosNotificationBanner" class="notification-control-card">
+          <div class="notif-control-top">
+            <div class="notif-status-badge" id="notifStatusBadge">
+              <span class="status-pulse-dot"></span>
+              <span id="notifStatusText">Avvisi In-App Attivi</span>
+            </div>
+            <div class="notif-control-buttons">
+              <button id="btnTestNotification" class="notif-action-btn btn-test" type="button" title="Fai una prova audio e visiva">⚡ Prova Notifica</button>
+              <button id="btnEnableIosNotifications" class="notif-action-btn btn-manage" type="button">Guida iOS 🔔</button>
+            </div>
+          </div>
+          <div class="notif-control-body" id="notifBannerDesc">
+            Suoni futuristici (Chime), vibrazione e avvisi a schermo sono operativi su questo iPhone.
+          </div>
+        </div>
+
+        <div class="reminders-list" id="remindersList">
+          <div class="empty-state">Nessuna notifica in programma.</div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 5: RATE E SPESE ================= -->
+      <section class="tab-pane" id="tabRate">
+        <div class="section-header">
+          <h2>💳 Scadenze Rate</h2>
+          <span class="badge" id="rateBadge">0 attive</span>
+        </div>
+
+        <div class="installments-list" id="installmentsList">
+          <div class="empty-state">Nessuna rata caricata.</div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- iOS Bottom Tab Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="tabHome">
+        <span class="nav-icon">🔮</span>
+        <span class="nav-label">EVE</span>
+      </button>
+      <button class="nav-item" data-tab="tabAgenda">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Agenda</span>
+      </button>
+      <button class="nav-item" data-tab="tabStudio">
+        <span class="nav-icon">⚖️</span>
+        <span class="nav-label">Studio</span>
+      </button>
+      <button class="nav-item" data-tab="tabNotifiche">
+        <span class="nav-icon">🔔</span>
+        <span class="nav-label">Avvisi</span>
+      </button>
+      <button class="nav-item" data-tab="tabRate">
+        <span class="nav-icon">💳</span>
+        <span class="nav-label">Rate</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Settings Modal -->
+  <dialog class="modal-dialog" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Impostazioni EVE Mobile</h3>
+        <button class="modal-close" id="btnCloseSettings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label>Indirizzo EVE Desktop (PC):</label>
+          <input type="text" id="inputServerUrl" placeholder="https://...trycloudflare.com">
+          <div style="display: flex; gap: 8px; margin-top: 6px;">
+            <button type="button" id="btnUseCurrentOrigin" class="action-mini-btn primary" style="font-size: 11px; padding: 4px 8px;">🌐 Usa host corrente</button>
+            <button type="button" id="btnClearSavedUrl" class="action-mini-btn" style="font-size: 11px; padding: 4px 8px;">🔄 Ripristina auto</button>
+          </div>
+          <span class="input-hint" id="serverUrlHint">Connessione remota attiva ovunque via Cloudflare HTTPS.</span>
+        </div>
+        <div class="input-group">
+          <label>Nome Utente:</label>
+          <input type="text" id="inputUserName" placeholder="es. Marco, Giulia...">
+        </div>
+        <div class="input-group">
+          <label>Gemini API Key (per Standalone Mode):</label>
+          <input type="password" id="inputApiKey" placeholder="Incolla la tua chiave API Gemini">
+          <span class="input-hint">Opzionale se connesso al PC.</span>
+        </div>
+        <button class="btn-primary" id="btnSaveSettings">Salva Configurazione</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Add Reminder Modal -->
+  <dialog class="modal-dialog" id="addReminderModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🔔 Nuovo Promemoria</h3>
+        <button class="modal-close" id="btnCloseReminderModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label>Cosa vuoi ricordare:</label>
+          <input type="text" id="inputReminderTitle" placeholder="es. Prendere la pillola">
+        </div>
+        <div class="input-group">
+          <label>Tra quanti minuti:</label>
+          <input type="number" id="inputReminderMinutes" placeholder="20" min="1" value="15">
+        </div>
+        <button class="btn-primary" id="btnSaveReminder">Imposta Notifica</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Add/Edit Schedule Activity Modal -->
+  <dialog class="modal-dialog" id="scheduleModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="scheduleModalTitle">📋 Nuova Attività</h3>
+        <button class="modal-close" id="btnCloseScheduleModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="scheduleItemId" value="">
+        <div class="input-group">
+          <label>Titolo attività:</label>
+          <input type="text" id="inputScheduleTitle" placeholder="es. Sessione Studio, Allenamento...">
+        </div>
+        <div class="input-group">
+          <label>Orario (es. 09:30 - 11:30):</label>
+          <input type="text" id="inputScheduleTime" placeholder="es. 09:30 - 11:30">
+        </div>
+        <div class="input-group">
+          <label>Categoria:</label>
+          <select id="inputScheduleCategory">
+            <option value="study">Studio</option>
+            <option value="reading">Lettura</option>
+            <option value="gaming">Gaming / Svago</option>
+            <option value="chores">Commissioni / Casa</option>
+            <option value="personal">Personale</option>
+            <option value="work">Lavoro / Università</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Note o descrizione (opzionale):</label>
+          <input type="text" id="inputScheduleDesc" placeholder="es. Capitolo 3 / appunti">
+        </div>
+        <button class="btn-primary" id="btnSaveScheduleItem">Salva Attività</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal Guida & Attivazione Notifiche iOS -->
+  <dialog class="modal-dialog" id="iosNotificationModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="iosModalTitle">🔔 Notifiche EVE su iPhone</h3>
+        <button class="modal-close" id="btnCloseNotificationModal">✕</button>
+      </div>
+      <div class="modal-body" id="iosModalBody">
+        <!-- Inserito dinamicamente da mobile.js -->
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Audio player for EVE speech playback on iPhone -->
+  <audio id="audioPlayer" playsinline preload="auto"></audio>
+
+  <script src="mobile.js"></script>
+</body>
+</html>
