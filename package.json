@@ -7,8 +7,8 @@
     "start": "electron .",
     "mobile": "node -e \"require('./src/services/mobileServer').start(3333)\"",
     "fetch-bin": "node scripts/fetch-cloudflared.js",
-    "dist:win": "electron-builder --win nsis --x64",
-    "dist:mac": "electron-builder --mac dmg",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "electron-builder --mac dmg --publish never",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
@@ -54,7 +54,7 @@
           ]
         }
       ],
-      "icon": "src/mobile/icon.png",
+      "icon": "src/renderer/assets/icon.png",
       "signAndEditExecutable": false
     },
     "mac": {
@@ -62,7 +62,7 @@
         "dmg"
       ],
       "category": "public.app-category.productivity",
-      "icon": "src/mobile/icon.png"
+      "icon": "src/renderer/assets/icon.png"
     },
     "nsis": {
       "oneClick": false,
